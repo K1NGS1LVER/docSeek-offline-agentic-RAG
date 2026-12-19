@@ -47,7 +47,7 @@ function NoteCard({ note, onDelete }) {
           <button
             onClick={handleCopy}
             title={copied ? 'Copied!' : 'Copy note'}
-            className="text-text-muted hover:text-text p-1 rounded transition-colors cursor-pointer"
+            className="text-text-muted hover:text-text p-1 rounded-md transition-colors cursor-pointer"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
           </button>
@@ -57,14 +57,14 @@ function NoteCard({ note, onDelete }) {
               onDelete(note.id);
             }}
             title="Delete note"
-            className="text-text-muted hover:text-caution p-1 rounded transition-colors cursor-pointer"
+            className="text-text-muted hover:text-caution p-1 rounded-md transition-colors cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
       {expanded ? (
-        <div className="text-sm text-text-dim mt-2 prose prose-invert max-w-none leading-relaxed select-text">
+        <div className="text-sm text-text-dim mt-2 max-w-none leading-relaxed select-text">
           <ReactMarkdown>{note.body}</ReactMarkdown>
         </div>
       ) : (
@@ -97,7 +97,7 @@ function NotesTab({ notes, onAdd, onDelete }) {
       {drafting ? (
         <div className="bg-panel border border-border rounded-xl p-4 space-y-2">
           <div className="flex items-center justify-between pb-1">
-            <span className="font-mono text-3xs uppercase tracking-wider text-text-muted">Draft note</span>
+            <span className="font-mono text-2xs uppercase tracking-wider text-text-muted">Draft note</span>
             <Segmented
               value={previewMode}
               onChange={setPreviewMode}
@@ -123,7 +123,7 @@ function NotesTab({ notes, onAdd, onDelete }) {
               className={textareaCls}
             />
           ) : (
-            <div className="min-h-[100px] p-3 rounded-lg bg-carbon border border-border text-xs text-text prose prose-invert max-w-none">
+            <div className="min-h-[100px] p-3 rounded-lg bg-carbon border border-border text-xs text-text max-w-none">
               {body ? <ReactMarkdown>{body}</ReactMarkdown> : <span className="text-text-muted italic">Nothing to preview</span>}
             </div>
           )}
@@ -395,7 +395,7 @@ function EngineTab() {
             type="button"
             onClick={handlePurge}
             disabled={clearingMem}
-            className="text-2xs font-mono text-text-muted hover:text-accent flex items-center gap-1 transition-colors px-1.5 py-0.5 rounded hover:bg-surface-2"
+            className="text-2xs font-mono text-text-muted hover:text-accent flex items-center gap-1 transition-colors px-1.5 py-0.5 rounded-md hover:bg-surface-2"
             title="Purge PyTorch caching allocators and unload idle models"
           >
             <RefreshCw className={`w-3 h-3 ${clearingMem ? 'animate-spin text-accent' : ''}`} />
@@ -827,7 +827,7 @@ function ArtifactsTab({ selectedSources = [], onAddNote }) {
                 {displayTitle}
               </h3>
               {activeVersions.length > 1 && !generating ? (
-                <div className="flex items-center gap-1 mt-1 font-mono text-3xs">
+                <div className="flex items-center gap-1 mt-1 font-mono text-2xs">
                   <span className="text-text-muted">Rev:</span>
                   {activeVersions.map((_, vIdx) => {
                     const isSelected = vIdx === currentVersionIdx;
@@ -835,7 +835,7 @@ function ArtifactsTab({ selectedSources = [], onAddNote }) {
                       <button
                         key={vIdx}
                         onClick={() => setSelectedVersionIndex(vIdx)}
-                        className={`px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
+                        className={`px-1.5 py-0.5 rounded-md transition-colors cursor-pointer ${
                           isSelected
                             ? 'bg-accent text-on-accent font-semibold'
                             : 'bg-surface-2 hover:bg-surface text-text-muted'
@@ -848,7 +848,7 @@ function ArtifactsTab({ selectedSources = [], onAddNote }) {
                   })}
                 </div>
               ) : activeArtifact?.createdAt ? (
-                <p className="font-mono text-3xs text-text-dim mt-0.5">
+                <p className="font-mono text-2xs text-text-dim mt-0.5">
                   {new Date(activeArtifact.updatedAt || activeArtifact.createdAt).toLocaleTimeString([], {
                     hour: '2-digit',
                     minute: '2-digit',
@@ -934,7 +934,6 @@ function ArtifactsTab({ selectedSources = [], onAddNote }) {
             />
             <Button
               size="sm"
-              variant="accent"
               disabled={!refinePrompt.trim() || Boolean(generating) || selectedSources.length === 0}
               busy={generating === 'refine'}
               onClick={handleRefine}
@@ -1043,7 +1042,7 @@ function ArtifactsTab({ selectedSources = [], onAddNote }) {
                       <h4 className="text-xs font-medium text-text truncate group-hover:text-accent transition-colors">
                         {art.title}
                       </h4>
-                      <p className="font-mono text-3xs text-text-muted mt-0.5">
+                      <p className="font-mono text-2xs text-text-muted mt-0.5">
                         {new Date(art.createdAt).toLocaleDateString(undefined, {
                           month: 'short',
                           day: 'numeric',

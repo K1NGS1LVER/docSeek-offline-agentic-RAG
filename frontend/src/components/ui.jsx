@@ -12,6 +12,7 @@
  *   spacing              → 8pt grid (gap/p in 2/4/6/8 steps)
  */
 import { X, Loader2 } from 'lucide-react';
+import * as Dialog from '@radix-ui/react-dialog';
 
 export function SectionLabel({ children, className = '' }) {
   return (
@@ -73,7 +74,7 @@ export function IconButton({ icon: Icon, size = 'sm', danger = false, className 
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center rounded-lg transition-colors
+      className={`inline-flex flex-shrink-0 items-center justify-center rounded-lg transition-colors
         disabled:bg-disabled disabled:text-disabled-fg disabled:pointer-events-none
         ${ICON_BUTTON_SIZES[size]} ${
           danger
@@ -96,7 +97,7 @@ export function Segmented({ options, value, onChange, mono = false, block = fals
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
-          className={`h-6 px-3 rounded-md text-xs font-medium transition-all ${
+          className={`h-6 px-2 rounded-md text-xs font-medium whitespace-nowrap transition-all ${
             block ? 'flex-1' : ''
           } ${mono ? 'font-mono uppercase' : ''} ${
             value === o.value
@@ -117,7 +118,8 @@ export function Chip({ icon: Icon, active = false, mono = false, children, class
     <button
       type="button"
       {...props}
-      className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-md border transition-all active:scale-[0.96]
+      className={`inline-flex items-center gap-1.5 min-h-7 py-1 px-3 rounded-md border transition-all active:scale-[0.96]
+        whitespace-normal text-left max-w-full
         ${mono ? 'font-mono text-xs' : 'text-sm'}
         ${
           active
@@ -147,24 +149,28 @@ export const textareaCls =
   'w-full bg-carbon border border-border rounded-lg px-4 py-2 text-sm text-text ' +
   'placeholder:text-text-muted focus:outline-none focus:border-accent transition-colors resize-y';
 
-/** Modal dialog: fixed overlay + surface card. */
+/** Modal dialog: Radix handles focus trap, Esc, scroll lock and portal. */
 export function Modal({ title, onClose, children, wide = false }) {
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/50"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div
-        className={`w-full ${wide ? 'max-w-[720px]' : 'max-w-[560px]'} max-h-[85vh] overflow-y-auto
-          bg-surface border border-border-bright rounded-2xl shadow-2xl`}
-      >
-        <div className="flex items-center justify-between pt-6 px-6">
-          <h3 className="font-serif text-xl font-semibold text-text">{title}</h3>
-          <IconButton icon={X} onClick={onClose} title="Close" />
-        </div>
-        <div className="p-6 space-y-4">{children}</div>
-      </div>
-    </div>
+    <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
+        <Dialog.Content
+          className={`fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50
+            w-[calc(100%-48px)] ${wide ? 'max-w-[720px]' : 'max-w-[560px]'} max-h-[85vh] overflow-y-auto
+            bg-surface border border-border-bright rounded-2xl shadow-2xl focus:outline-none`}
+        >
+          <div className="flex items-center justify-between pt-6 px-6">
+            <Dialog.Title className="font-serif text-xl font-semibold text-text">{title}</Dialog.Title>
+            <Dialog.Close asChild>
+              <IconButton icon={X} title="Close" />
+            </Dialog.Close>
+          </div>
+          <Dialog.Description className="sr-only">{title} dialog</Dialog.Description>
+          <div className="p-6 space-y-4">{children}</div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 

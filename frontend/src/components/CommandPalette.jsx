@@ -194,7 +194,7 @@ function CommandPaletteModal({
             placeholder="Type a command or jump to..."
             className="flex-1 min-w-0 bg-transparent text-sm text-text placeholder:text-text-muted focus:outline-none font-sans"
           />
-          <kbd className="font-mono text-3xs px-1.5 py-0.5 rounded bg-surface border border-border text-text-muted select-none">
+          <kbd className="font-mono text-2xs px-1.5 py-0.5 rounded-md bg-surface border border-border text-text-muted select-none">
             ESC
           </kbd>
           <button
@@ -240,7 +240,7 @@ function CommandPaletteModal({
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <span
-                      className={`font-mono text-3xs uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                      className={`font-mono text-2xs uppercase tracking-wider px-1.5 py-0.5 rounded-md ${
                         isSelected
                           ? 'bg-black/20 text-on-accent'
                           : 'bg-panel border border-border text-text-muted'
@@ -257,7 +257,7 @@ function CommandPaletteModal({
         </div>
 
         {/* Command Palette Footer */}
-        <div className="flex items-center justify-between px-4 py-2 border-t border-border bg-panel font-mono text-3xs text-text-muted select-none">
+        <div className="flex items-center justify-between px-4 py-2 border-t border-border bg-panel font-mono text-2xs text-text-muted select-none">
           <span>Navigate with ↑ ↓ · Select with ↵</span>
           <span>docSeek Quick Command</span>
         </div>

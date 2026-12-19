@@ -1,7 +1,7 @@
 # Everything runs here: backend, frontend (nginx), Ollama, SearXNG, Valkey.
 # First run pulls the two custom images from Docker Hub (or builds them with
 # `docker-compose build`), then model weights download once into volumes:
-#   - ollama-init pulls qwen2.5:1.5b into ollama-data
+#   - ollama-init pulls llama3.2:3b into ollama-data
 #   - the embedder/reranker/whisper/kokoro pull into model-cache on first use
 # UI: http://localhost:5173   API: http://localhost:8000
 # All ports bind to 127.0.0.1 only — this is a local-first tool; nothing
@@ -18,7 +18,7 @@ services:
       - DOCSEEK_LLM_BASE_URL=http://ollama:11434/v1
       # Same interpolation as ollama-init below: one source of truth, so an
       # overridden model can't drift from what actually gets pulled.
-      - DOCSEEK_LLM_MODEL=${DOCSEEK_LLM_MODEL:-qwen2.5:1.5b}
+      - DOCSEEK_LLM_MODEL=${DOCSEEK_LLM_MODEL:-llama3.2:3b}
       - DOCSEEK_SEARXNG_URL=http://searxng:8080
       - DOCSEEK_VALKEY_URL=redis://valkey:6379/0
     volumes:
@@ -69,9 +69,9 @@ services:
         until ollama list >/dev/null 2>&1; do echo "waiting for ollama..."; sleep 2; done
         # Guard so re-running `up -d` later (or offline) is a no-op, not a failed pull.
         # Model name comes from the same compose interpolation as the backend env.
-        ollama list | grep -q ${DOCSEEK_LLM_MODEL:-qwen2.5:1.5b} && exit 0
-        echo "pulling ${DOCSEEK_LLM_MODEL:-qwen2.5:1.5b} (first run only, ~1 GB)..."
-        ollama pull ${DOCSEEK_LLM_MODEL:-qwen2.5:1.5b} || { echo "pull failed; exiting so Docker retries"; sleep 15; exit 1; }
+        ollama list | grep -q ${DOCSEEK_LLM_MODEL:-llama3.2:3b} && exit 0
+        echo "pulling ${DOCSEEK_LLM_MODEL:-llama3.2:3b} (first run only, ~2 GB)..."
+        ollama pull ${DOCSEEK_LLM_MODEL:-llama3.2:3b} || { echo "pull failed; exiting so Docker retries"; sleep 15; exit 1; }
     restart: on-failure
 
   searxng:

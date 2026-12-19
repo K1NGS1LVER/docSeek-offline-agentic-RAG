@@ -1,0 +1,91 @@
+{
+  "description": "Golden QA eval for the live agentic /ask pipeline. Synthetic corpus facts are unique so answers must come from retrieval, not model priors.",
+  "corpus": [
+    {
+      "filename": "kestrel.txt",
+      "content": "Kestrel Survey Drone Field Manual\n\nThe Kestrel survey drone is a small coastal mapping aircraft developed by Orchard Labs. Field teams use it to photograph shorelines and measure erosion after winter storms. The drone carries a modular sensor bay so operators can swap cameras between flights without recalibrating the airframe. Its folding arms let one person launch it from a narrow beach path.\n\nThe Kestrel's maximum payload is 18 kilograms, including the battery and the sensor module. Its wing frame is built from basalt fiber because basalt resists the salt corrosion that quickly damages aluminum near the coast. The sealed battery pack powers 42 minutes of flight in calm air, and a spare pack fits in the case lid. Orchard Labs recommends replacing the wing bolts after every 50 flights.\n\nOperators launch the Kestrel by hand and recover it with a short net catch. The airframe folds into a hard case for transport. Spare propellers, a repair kit, and a calibration target are stored in the case lid. Before each mission the operator checks propeller torque and performs a compass swing away from metal structures.\n\nThe manual does not list a cruise speed or top speed for the Kestrel. Pilots are instructed to keep the drone within visual line of sight and to avoid flying in winds above 25 kilometers per hour. Flight logs are downloaded after each mission and reviewed by the mapping lead. Damage to the foam nose is repaired with a two-part adhesive.\n"
+    },
+    {
+      "filename": "meridian.txt",
+      "content": "Meridian Telescope Observatory Notes\n\nThe Meridian telescope is a wide-field optical instrument on Atacama Ridge. Construction began in 2014 and the telescope achieved first light in 2019. Its primary mirror is 6.5 meters across and is assembled from 24 hexagonal segments. Each segment has a thin reflective coating that is renewed every few years.\n\nThe observatory dome uses a sliding shutter that opens before sunset. Engineers cool the mirror overnight so that temperature differences do not distort starlight. The telescope records images in six broad color bands and sends them to a central archive. Alignment sensors adjust the segments after each move of the dome.\n\nAtmospheric turbulence at the ridge is low for most of the year. The observatory operates only at night and closes during the rainy season for maintenance. A small team of five astronomers rotates through observation shifts. Observing proposals are reviewed twice a year by a science committee.\n\nPower for the site comes from a solar array and a battery bank. The control room stays at a steady temperature to protect the electronics. Visitors are admitted only during a monthly open day and must leave all lights off while walking on the catwalk.\n"
+    },
+    {
+      "filename": "caldera.txt",
+      "content": "Caldera Geothermal Plant Overview\n\nThe Caldera geothermal plant sits on the western slope of Mount Sable. It opened in 2016 after five years of drilling. The plant draws hot brine from deep wells and uses the steam to spin two turbines. A tall cooling tower releases harmless water vapor above the valley.\n\nAt full output the plant generates 120 megawatts of electricity, enough to supply 45,000 homes. Two injection wells return cooled water underground so the reservoir pressure stays stable. A network of pipelines connects the wells to the central generating hall. Pressure sensors report to the control room every second.\n\nThe plant operates continuously except for scheduled maintenance each spring. Monitoring stations check ground movement and water chemistry every week. The operator, Northwind Energy, publishes an annual environmental report and a monthly noise survey. Local schools visit the visitor center to learn how underground heat is converted into power.\n\nA backup diesel generator keeps safety systems running during outages. The plant employs 85 people, including maintenance crews and monitoring technicians. Roads around the site are closed to public traffic during maintenance weeks.\n"
+    },
+    {
+      "filename": "lantern.txt",
+      "content": "Project Lantern Archive Policy\n\nProject Lantern preserves municipal records for long-term public access. The archive stores 300 terabytes of compressed documents, maps, and meeting recordings. Records are organized by department and by year of creation. A public catalog lists every collection except restricted personnel files.\n\nEvery record is encrypted with AES-256 before it is written to storage. Access requires two separate approvals, and all downloads are logged. Records are retained for seven years, after which they are reviewed for permanent preservation or secure deletion. Staff receive privacy training once a year and sign a confidentiality agreement.\n\nAn independent audit runs every 90 days to verify backups and access logs. The project began in 2018 and is funded by a regional library consortium. Copies of the archive are kept in two separate buildings. The consortium publishes an annual progress report and a public roadmap for new collections.\n\nResearchers can request access through a web form on the library website. Requests are reviewed within ten business days. Scanned maps are delivered as high-resolution image files, while text records are delivered as searchable PDF files. Bulk downloads require a separate written agreement.\n"
+    }
+  ],
+  "cases": [
+    {
+      "id": "kestrel_payload",
+      "query": "What is the maximum payload of the Kestrel survey drone?",
+      "behavior": "answer",
+      "expected_sources": ["kestrel.txt"],
+      "answer_facts": [
+        ["18 kilogram", "18 kg", "18kg", "eighteen kilogram"]
+      ]
+    },
+    {
+      "id": "kestrel_wing_reason",
+      "query": "What material is used for the Kestrel survey drone's wing frame, and why was it chosen?",
+      "behavior": "answer",
+      "expected_sources": ["kestrel.txt"],
+      "answer_facts": [
+        ["basalt"],
+        ["salt", "corros"]
+      ]
+    },
+    {
+      "id": "meridian_caldera_order",
+      "query": "Which happened first, the Meridian telescope's first light or the Caldera geothermal plant opening, and by how many years?",
+      "behavior": "answer",
+      "expected_sources": ["meridian.txt", "caldera.txt"],
+      "answer_facts": [
+        ["caldera"],
+        ["2016"],
+        ["2019"],
+        ["three year", "3 year", "three-year", "3-year"]
+      ]
+    },
+    {
+      "id": "lantern_audit_scope",
+      "query": "How often does an independent audit of the Project Lantern archive run?",
+      "behavior": "answer",
+      "source_files": ["lantern.txt"],
+      "expected_sources": ["lantern.txt"],
+      "answer_facts": [
+        ["90 day", "90-day", "ninety day", "every 90"]
+      ]
+    },
+    {
+      "id": "caldera_output_scope",
+      "query": "How much electricity does the geothermal plant generate, and how many homes does it supply?",
+      "behavior": "answer",
+      "source_files": ["caldera.txt"],
+      "expected_sources": ["caldera.txt"],
+      "answer_facts": [
+        ["120 megawatt", "120 mw", "120mw", "120-megawatt"],
+        ["45,000", "45000", "45 000"]
+      ]
+    },
+    {
+      "id": "lantern_encryption",
+      "query": "What encryption is applied to records stored in the Project Lantern archive?",
+      "behavior": "answer",
+      "expected_sources": ["lantern.txt"],
+      "answer_facts": [
+        ["aes-256", "aes 256", "aes256"]
+      ]
+    },
+    {
+      "id": "kestrel_top_speed_abstain",
+      "query": "What is the Kestrel survey drone's top speed?",
+      "behavior": "abstain",
+      "expected_sources": ["kestrel.txt"],
+      "answer_facts": []
+    }
+  ]
+}

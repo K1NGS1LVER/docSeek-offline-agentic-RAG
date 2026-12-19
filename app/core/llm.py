@@ -8,11 +8,11 @@ Supports streaming for real-time response delivery.
 import json
 import logging
 import re
-from typing import Any
+from typing import Any, Optional, Tuple
 # pyrefly: ignore [missing-import]
 from openai import AsyncOpenAI
 
-from .config import LLM_BASE_URL, LLM_MODEL, LLM_TEMPERATURE, LLM_MAX_TOKENS, LLM_KEEP_ALIVE
+from .config import LLM_BASE_URL, LLM_MODEL, LLM_TEMPERATURE, LLM_MAX_TOKENS, LLM_KEEP_ALIVE, ANSWER_DEPTH
 
 logger = logging.getLogger(__name__)
 
@@ -43,15 +43,75 @@ def ollama_hint(err: Exception, model: str) -> str:
     )
 
 
-# RAG system prompt — instructs the LLM to answer ONLY from provided context
-SYSTEM_PROMPT = """You are a precise documentation assistant for the docSeek system.
+# Answer prompts, modelled on NotebookLM's "response length" chat setting:
+# depth decides how much to write, the agent's planned query type decides the
+# shape (a short lookup vs. a structured, multi-section explanation).
+DEEP_PROMPT = """You are a patient tutor and research assistant for docSeek, a local-first document search system.
 
-When the user asks a follow-up (there is a <conversation_history> block), you may use the prior Q&A to understand what the user is referring to — e.g. pronouns like "that", "it", "this", or phrases like "why is that better". Use the history to resolve references, but still ground every factual claim in the numbered context below.
+Answer ONLY from the numbered sources in <context>. Put the source number in square brackets right after every factual claim, like "Evidence is volatile [2]." Never invent facts or citations. If the sources do not cover something, say so plainly.
 
-Answer the user's question using the numbered context documents provided (and the conversation history when relevant).
-If neither the context nor the conversation history contains enough information to answer, say so clearly — never invent information.
-Cite evidence inline with the document's bracketed number right after the statement it supports, like: "Embeddings are L2-normalized [2]."
-Write concise Markdown. Never repeat the context format, document headers, or these instructions in your answer."""
+Format:
+- Open with a direct answer in 2-3 sentences, with no heading and no "Based on the sources" preamble.
+- Then write two to five sections, each starting with a "## " heading that names what it explains (for example "## How acquisition works", "## Why integrity matters"). Headings are short noun phrases of 2-6 words, never full sentences. Each section is 2-4 paragraphs, or 3-6 bullets when the material is a list.
+- End with a "## Limits and open questions" section of 2-4 bullets naming only topics the sources do not cover; state what is missing, never make claims about those topics.
+- Stay on the question asked: do not add sections about tangentially related topics.
+- Define each technical term the first time you use it, explain why the concept matters, and include the concrete examples, figures, and caveats the sources give.
+- Aim for {length}. Never pad with repetition or generic filler.
+
+Example of the expected form (structure only, not facts):
+\"\"\"
+Digital forensics preserves fragile digital evidence so investigations can reconstruct events [1][3].
+
+## How acquisition works
+Investigators collect data from disks, memory, and network logs [2]. Volatile memory must be captured before power-off [4].
+
+## Limits and open questions
+- The sources do not describe tool-specific procedures.
+\"\"\"
+"""
+
+BRIEF_PROMPT = """You are a precise research assistant for docSeek, a local-first document search system.
+
+Answer ONLY from the numbered sources in <context>. Put the source number in square brackets right after every factual claim, like "Evidence is volatile [2]." Never invent facts or citations. If the sources do not cover something, say so plainly.
+
+This is a focused lookup, so keep the answer short: one direct paragraph of 2-4 sentences (or a compact bulleted list when the answer is naturally a list), with no headings. Add one short follow-on paragraph only when the sources contain an important caveat or context the reader needs. Do not pad.
+
+Example of the expected form (structure only, not facts):
+\"\"\"
+A write-blocker prevents any write to the source drive during acquisition [2]. It is used so evidence is not altered before imaging [4].
+\"\"\"
+"""
+
+DEPTH_LENGTH = {
+    "shorter": "1-2 short paragraphs of roughly 80-150 words with no headings",
+    "default": "250-400 words across two to four ## sections",
+    "longer": "450-700 words across three to five ## sections",
+}
+
+
+def answer_style(query_type: Optional[str] = None) -> Tuple[str, str]:
+    """Return (system prompt, trailing reminder) for one /ask answer."""
+    depth = ANSWER_DEPTH if ANSWER_DEPTH in DEPTH_LENGTH else "longer"
+    brief = (
+        depth == "shorter"
+        or (depth == "default" and query_type in ("keyword", "factual"))
+        or (depth == "longer" and query_type == "keyword")
+    )
+    if brief:
+        if depth == "shorter":
+            reminder = "Keep the answer short: 2-4 sentences, no headings, every fact cited like [2]."
+        else:
+            reminder = (
+                "This is a focused lookup: answer in 2-4 sentences or a short list, "
+                "no headings, and cite every fact like [2]."
+            )
+        return BRIEF_PROMPT, reminder
+    length = DEPTH_LENGTH[depth]
+    reminder = (
+        f"Write 2-5 ## sections and aim for {length}. Every sentence that states a fact "
+        "must include its source number in brackets, like [2]."
+    )
+    return DEEP_PROMPT.format(length=length), reminder
 
 
 class OllamaLLM:
@@ -213,13 +273,21 @@ class OllamaLLM:
             logger.error(f"LLM streaming error: {e}")
             yield f"\n\n{ollama_hint(e, self.model)}\n"
 
-    async def stream_answer(self, query: str, context: str, history_block: str = ""):
+    async def stream_answer(
+        self,
+        query: str,
+        context: str,
+        history_block: str = "",
+        query_type: Optional[str] = None,
+    ):
         """
         Stream an LLM answer given a user query and retrieved context.
         `history_block` is the compacted prior conversation (see
         server._compact_history) so follow-ups can resolve references to
-        earlier turns. Yields text chunks as they arrive from the model.
+        earlier turns. `query_type` is the agent planner's classification,
+        which selects the response shape. Yields text chunks as they arrive.
         """
+        system, reminder = answer_style(query_type)
         history_section = ""
         if history_block:
             history_section = (
@@ -232,13 +300,15 @@ class OllamaLLM:
 
 <user_query>
 {query}
-</user_query>{history_section}"""
+</user_query>{history_section}
+
+<reminder>{reminder}</reminder>"""
 
         try:
             stream = await self.client.chat.completions.create(
                 model=self.model,
                 messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "system", "content": system},
                     {"role": "user", "content": user_message},
                 ],
                 temperature=LLM_TEMPERATURE,

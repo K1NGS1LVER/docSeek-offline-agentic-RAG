@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { listNotebooks } from '../lib/api'
 
 /* ── Terminal demos: each chip runs one of these ─────────────────── */
 const DEMOS = [
@@ -224,8 +225,23 @@ function StatChip({ children }) {
 /* ================================================================== */
 export default function LandingPage({ theme, setTheme }) {
     const navigate = useNavigate()
-    const [stats] = useState(null)
+    const [totals, setTotals] = useState(null)
     const [demoIdx, setDemoIdx] = useState(0)
+
+    useEffect(() => {
+        let cancelled = false
+        listNotebooks()
+            .then(({ data }) => {
+                if (cancelled) return
+                const list = data || []
+                setTotals({
+                    notebooks: list.length,
+                    sources: list.reduce((n, nb) => n + (nb.sources || 0), 0),
+                })
+            })
+            .catch(() => {})
+        return () => { cancelled = true }
+    }, [])
 
     const cycle = useCallback(() => setDemoIdx((i) => (i + 1) % DEMOS.length), [])
 
@@ -236,7 +252,7 @@ export default function LandingPage({ theme, setTheme }) {
             {/* NAV */}
             <nav className="navbar anim-nav">
                 <div className="nav-logo">
-                    <span className="nav-wordmark" style={{ fontFamily: 'var(--font-serif)' }}>doc<span>Seek</span></span>
+                    <span className="nav-wordmark">doc<span>Seek</span></span>
                 </div>
                 <div className="nav-right">
                     <a href="https://github.com/K1NGS1LVER/docSeek-modular-document-RAG" target="_blank" rel="noreferrer">
@@ -268,12 +284,7 @@ export default function LandingPage({ theme, setTheme }) {
             </nav>
 
             {/* HERO — caption left, terminal right */}
-            <section style={{
-                flex: 1, position: 'relative', display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))',
-                alignItems: 'center', gap: 48, maxWidth: 1184, width: '100%',
-                margin: '0 auto', padding: '112px 40px 72px',
-            }}>
+            <section className="hero-grid">
                 <Constellation />
 
                 <div className="anim-1" style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
@@ -293,9 +304,9 @@ export default function LandingPage({ theme, setTheme }) {
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 32 }}>
                         <StatChip>
                             <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--green)', display: 'inline-block' }} />
-                            <b style={{ color: 'var(--text-1)' }}>{stats?.total_documents ?? '—'}</b> documents
+                            <b style={{ color: 'var(--text-1)' }}>{totals?.notebooks ?? '—'}</b> notebooks
                         </StatChip>
-                        <StatChip><b style={{ color: 'var(--text-1)' }}>{stats?.total_vectors ?? '—'}</b> vectors</StatChip>
+                        <StatChip><b style={{ color: 'var(--text-1)' }}>{totals?.sources ?? '—'}</b> sources</StatChip>
                         <StatChip>100% on-device</StatChip>
                     </div>
                     <button className="btn btn-primary btn-lg" onClick={() => navigate('/app')}>

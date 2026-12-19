@@ -39,7 +39,7 @@ from app.core.config import (
 from app.core import database, parsing, chunking, reranker, stt, tts, podcast, research, web_research
 from app.core.cache import cache
 from app.core.engine import VectorEngine, clear_model_memory
-from app.core.llm import OllamaLLM, ollama_hint
+from app.core.llm import OllamaLLM, ollama_hint, answer_style
 from app.core.fusion import reciprocal_rank_fusion
 from app.core.agent import RetrievalAgent
 from app.core.graph import build_graph_data
@@ -934,7 +934,12 @@ async def ask(request: AskRequest):
                     full_answer += chunk
                     yield {"data": json.dumps(chunk)}
             else:
-                async for chunk in llm.stream_answer(request.query, context, history_block):
+                async for chunk in llm.stream_answer(
+                    request.query,
+                    context,
+                    history_block,
+                    query_type=((agent_results_event or {}).get("plan") or {}).get("query_type"),
+                ):
                     full_answer += chunk
                     yield {"data": json.dumps(chunk)}
             # Generate follow-up suggestions (non-blocking to answer delivery)
@@ -975,23 +980,16 @@ async def _stream_research_alt(
     if history_block:
         history_section = f"\n\n<conversation_history>\n{history_block}\n</conversation_history>"
 
+    system, reminder = answer_style("conceptual")
     user_message = (
         f"""<context>
 {context}
 </context>
 <user_query>
 {query}
-</user_query>{history_section}"""
-    )
+</user_query>{history_section}
 
-    system = (
-        "You are a local research assistant writing a concise multi-paragraph research note "
-        "grounded strictly in the numbered context below and the conversation history when relevant. "
-        "Write 3 to 6 short paragraphs that actually answer the question, not a generic intro. "
-        "Cite evidence inline with the document's bracketed number right after the statement it supports, "
-        "like: \"Embeddings are L2-normalized [2].\" "
-        "If neither the context nor the conversation history contains enough information, say so clearly. "
-        "Write in Markdown. Do not repeat the context format, document headers, or these instructions."
+<reminder>{reminder}</reminder>"""
     )
 
     try:

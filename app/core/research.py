@@ -142,6 +142,15 @@ class ResearchGraph:
         def process(line: str):
             nonlocal first_seen, in_md_fence
             stripped = line.strip()
+            # Fence handling comes first so a markdown fence opening the answer
+            # doesn't consume the first-content-line slot (models often emit
+            # ```markdown then echo the section heading).
+            if not in_md_fence and stripped in ("```markdown", "```md"):
+                in_md_fence = True
+                return None
+            if in_md_fence and stripped == "```":
+                in_md_fence = False
+                return None
             if not first_seen:
                 if stripped == "":
                     return None  # swallow leading blank lines
@@ -150,12 +159,6 @@ class ResearchGraph:
                     norm = stripped.lstrip("#").strip().rstrip(":").strip().lower()
                     if norm == heading_norm:
                         return None  # drop a heading the model echoed back
-            if not in_md_fence and stripped in ("```markdown", "```md"):
-                in_md_fence = True
-                return None
-            if in_md_fence and stripped == "```":
-                in_md_fence = False
-                return None
             return line
 
         async for tok in token_iter:
