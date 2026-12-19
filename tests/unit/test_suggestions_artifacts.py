@@ -185,7 +185,7 @@ def test_ask_followups_emitted(tmp_path):
     mock_llm = MagicMock()
     mock_llm.build_context.return_value = "context"
 
-    async def mock_stream_answer(query, context, history_block=""):
+    async def mock_stream_answer(query, context, history_block="", **kwargs):
         yield "This is the answer."
 
     mock_llm.stream_answer = mock_stream_answer
@@ -250,7 +250,7 @@ async def test_ask_answer_mode_forwards_history(tmp_path):
     mock_llm.build_context.return_value = "context"
     captured = {}
 
-    async def mock_stream_answer(query, context, history_block=""):
+    async def mock_stream_answer(query, context, history_block="", **kwargs):
         captured["history_block"] = history_block
         yield "This is the answer."
 

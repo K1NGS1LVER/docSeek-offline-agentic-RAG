@@ -66,7 +66,7 @@ Built with **FastAPI · FAISS · Sentence-Transformers · SQLite · Ollama · Re
 ./setup.sh
 
 # 2. Pull the default local model
-ollama pull qwen2.5:1.5b       # fast, reliable JSON agent (or phi3:mini)
+ollama pull llama3.2:3b        # default chat model (citations + long structured answers)
 
 # 3. (Optional) Start SearXNG for web research
 docker compose up -d
@@ -89,7 +89,7 @@ No Python, Node, Ollama, or brew packages needed — the only prerequisite is [D
 docker compose up -d        # or: docker-compose up -d
 ```
 
-That starts five containers: **backend**, **frontend** (nginx), **Ollama**, **SearXNG**, and **Valkey**. First run also downloads models once (~3 GB total: `qwen2.5:1.5b` into the Ollama volume, the embedder/reranker/whisper/kokoro weights into the model-cache volume), then everything runs offline.
+That starts five containers: **backend**, **frontend** (nginx), **Ollama**, **SearXNG**, and **Valkey**. First run also downloads models once (~4 GB total: `llama3.2:3b` into the Ollama volume, the embedder/reranker/whisper/kokoro weights into the model-cache volume), then everything runs offline.
 
 - The chat model is pulled by the one-shot **`ollama-init`** container (a few minutes on first run) — watch it with `docker compose logs -f ollama-init`. Questions asked before it finishes fall back to plain hybrid search. No host Ollama install is involved or needed; a failed pull is retried automatically.
 - UI: **http://localhost:5173** · API: **http://localhost:8000/docs**
@@ -147,7 +147,7 @@ cd frontend && npm install && cd ..
 
 ```bash
 # Install Ollama from https://ollama.com and start it, then:
-ollama pull qwen2.5:1.5b       # default, fast & reliable structured agent
+ollama pull llama3.2:3b        # default chat model (citations + long structured answers)
 ollama pull phi3:mini          # alternative lightweight 3.8B model
 ollama pull qwen2.5:7b         # optional, stronger — better research reports & podcasts
 ```
@@ -263,7 +263,7 @@ graph TD
     style LLM fill:#e0af68,stroke:#ff9e64
 ```
 
-**Models (all local):** embeddings `nomic-ai/nomic-embed-text-v1.5` (8192-token context, 768-dim) · reranking `ms-marco-MiniLM-L-6-v2` · dictation `faster-whisper` · TTS `Kokoro-82M` · reasoning via Ollama (`qwen2.5:1.5b` default or `phi3:mini`).
+**Models (all local):** embeddings `nomic-ai/nomic-embed-text-v1.5` (8192-token context, 768-dim) · reranking `ms-marco-MiniLM-L-6-v2` · dictation `faster-whisper` · TTS `Kokoro-82M` · reasoning via Ollama (`llama3.2:3b` default; `qwen2.5:7b`/`qwen3:8b` for deeper reports).
 
 ---
 
@@ -274,7 +274,8 @@ Set via environment variables (or edit `app/core/config.py`):
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
 | `DOCSEEK_PORT` | `8000` | Backend port. |
-| `DOCSEEK_LLM_MODEL` | `qwen2.5:1.5b` | Ollama model for the agent and generation. |
+| `DOCSEEK_LLM_MODEL` | `llama3.2:3b` | Ollama model for the agent and generation. |
+| `DOCSEEK_ANSWER_DEPTH` | `longer` | Answer depth like NotebookLM's response length: `shorter`, `default`, `longer`. |
 | `DOCSEEK_LLM_BASE_URL` | `http://localhost:11434/v1` | Ollama endpoint. |
 | `DOCSEEK_EMBED_MODEL` | `nomic-ai/nomic-embed-text-v1.5` | Dense vector embedding model (8192 context). |
 | `DOCSEEK_EMBED_DIM` | `768` | Embedding vector dimension. |

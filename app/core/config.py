@@ -63,14 +63,18 @@ os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 # LLM Settings (Ollama). DOCSEEK_LLM_BASE_URL overrides for tests and
 # non-default Ollama setups.
 LLM_BASE_URL = os.environ.get("DOCSEEK_LLM_BASE_URL", "http://localhost:11434/v1")
-# Recommended lightweight models for fast local agentic RAG & reliable JSON:
-#   - `qwen2.5:1.5b` or `qwen2.5:3b` (fastest response, highly reliable JSON parsing)
-#   - `granite3.1-dense:2b` (128k context, extremely low VRAM footprint)
-#   - `phi3:mini` (fallback, 3.8B parameters)
-LLM_MODEL = os.environ.get("DOCSEEK_LLM_MODEL", "qwen2.5:1.5b")
+# Recommended local models (RAM scales with size, quality of long answers scales too):
+#   - `llama3.2:3b` (default; ~2 GB, strong instruction + citation following)
+#   - `qwen2.5:1.5b` (fastest, weak at long structured answers)
+#   - bigger for NotebookLM-grade depth: `qwen2.5:7b` or `qwen3:8b` (need ~6-8 GB RAM)
+LLM_MODEL = os.environ.get("DOCSEEK_LLM_MODEL", "llama3.2:3b")
 LLM_LIGHT_MODEL = os.environ.get("DOCSEEK_LLM_LIGHT_MODEL", LLM_MODEL)
 LLM_TEMPERATURE = 0.3
-LLM_MAX_TOKENS = 1024
+LLM_MAX_TOKENS = 2048
+
+# Answer depth, modelled on NotebookLM's "response length" chat setting:
+# shorter | default | longer. Defaults to longer for in-depth explanations.
+ANSWER_DEPTH = os.environ.get("DOCSEEK_ANSWER_DEPTH", "longer")
 
 # Ollama keep_alive: how long the model stays resident in RAM/VRAM.
 # Default 5m frees RAM on mid/low-tier hardware when inactive.

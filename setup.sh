@@ -67,13 +67,13 @@ fi
 info "Checking Ollama (local LLM for agentic answers)…"
 if command -v ollama >/dev/null 2>&1; then
   ok "ollama found"
-  if ollama list 2>/dev/null | grep -q "phi3:mini"; then
-    ok "phi3:mini present"
+  if ollama list 2>/dev/null | grep -q "llama3.2:3b"; then
+    ok "llama3.2:3b present"
   else
-    warn "default model not pulled yet — run: ollama pull phi3:mini"
+    warn "default model not pulled yet — run: ollama pull llama3.2:3b"
   fi
 else
-  warn "Ollama not found — install from https://ollama.com then 'ollama pull phi3:mini'."
+  warn "Ollama not found — install from https://ollama.com then 'ollama pull llama3.2:3b'."
   warn "(docSeek still runs without it, degrading to plain hybrid search.)"
 fi
 
