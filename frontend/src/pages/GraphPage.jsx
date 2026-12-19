@@ -55,7 +55,7 @@ export default function GraphPage({ theme = 'dark', setTheme }) {
 
           <div className="h-4 w-px bg-border" />
 
-          <h1 className="font-serif text-lg font-medium text-text flex items-center gap-2">
+          <h1 className="font-serif text-lg font-medium text-text">
             doc<span className="text-accent">Seek</span> Knowledge Graph
           </h1>
         </div>

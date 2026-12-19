@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, FileText, Tag, Share2, Database, Link as LinkIcon, Sparkles } from 'lucide-react';
+import { IconButton } from './ui';
 
 export default function DocumentDrawer({ node, onClose, edges = [] }) {
   if (!node) return null;
@@ -45,26 +46,20 @@ export default function DocumentDrawer({ node, onClose, edges = [] }) {
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1 hover:bg-surface-2 rounded-lg text-text-dim hover:text-text transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <IconButton icon={X} onClick={onClose} title="Close document details" />
         </div>
 
         {/* Stats */}
         <div className="grid grid-cols-2 gap-3 text-xs">
           <div className="bg-surface-2 border border-border rounded-xl p-3 space-y-1">
-            <div className="flex items-center gap-1.5 text-text-dim text-[11px]">
+            <div className="flex items-center gap-1.5 text-text-dim text-xs">
               <Database className="w-3.5 h-3.5 text-accent" />
               <span>Chunks</span>
             </div>
             <p className="text-lg font-semibold text-text font-mono">{node.chunk_count ?? 0}</p>
           </div>
           <div className="bg-surface-2 border border-border rounded-xl p-3 space-y-1">
-            <div className="flex items-center gap-1.5 text-text-dim text-[11px]">
+            <div className="flex items-center gap-1.5 text-text-dim text-xs">
               <Share2 className="w-3.5 h-3.5 text-accent" />
               <span>Links</span>
             </div>
@@ -84,7 +79,7 @@ export default function DocumentDrawer({ node, onClose, edges = [] }) {
                 node.tags.map((tag, i) => (
                   <span
                     key={i}
-                    className="px-2 py-0.5 bg-surface-2 border border-border rounded-md text-[11px] text-text-dim font-mono"
+                    className="px-2 py-0.5 bg-surface-2 border border-border rounded-md text-xs text-text-dim font-mono"
                   >
                     #{tag}
                   </span>
@@ -103,7 +98,7 @@ export default function DocumentDrawer({ node, onClose, edges = [] }) {
             <div className="space-y-2">
               <h4 className="text-xs font-serif font-medium text-text border-b border-border pb-1 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <LinkIcon className="w-3.5 h-3.5 text-amber-500" />
+                  <LinkIcon className="w-3.5 h-3.5 text-accent" />
                   Explicit Links / References
                 </span>
                 <span className="text-2xs text-text-dim font-mono">({referenceEdges.length})</span>
@@ -117,7 +112,7 @@ export default function DocumentDrawer({ node, onClose, edges = [] }) {
                     <span className="text-text-dim truncate max-w-[180px] font-mono">
                       {getNeighborName(edge)}
                     </span>
-                    <span className="text-2xs font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                    <span className="text-2xs font-mono px-1.5 py-0.5 rounded-md bg-accent-soft text-accent border border-accent/20">
                       reference
                     </span>
                   </div>
@@ -131,7 +126,7 @@ export default function DocumentDrawer({ node, onClose, edges = [] }) {
             <div className="space-y-2">
               <h4 className="text-xs font-serif font-medium text-text border-b border-border pb-1 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5 text-emerald-500" />
+                  <Tag className="w-3.5 h-3.5 text-success" />
                   Tag Connections
                 </span>
                 <span className="text-2xs text-text-dim font-mono">({tagEdges.length})</span>
@@ -145,7 +140,7 @@ export default function DocumentDrawer({ node, onClose, edges = [] }) {
                     <span className="text-text-dim truncate max-w-[180px] font-mono">
                       {getNeighborName(edge)}
                     </span>
-                    <span className="text-2xs font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                    <span className="text-2xs font-mono px-1.5 py-0.5 rounded-md bg-success-soft text-success border border-success/20">
                       tag
                     </span>
                   </div>
@@ -173,7 +168,7 @@ export default function DocumentDrawer({ node, onClose, edges = [] }) {
                     <span className="text-text-dim truncate max-w-[180px] font-mono">
                       {getNeighborName(edge)}
                     </span>
-                    <span className="text-2xs font-mono px-1.5 py-0.5 rounded bg-accent-soft text-accent border border-accent/20">
+                    <span className="text-2xs font-mono px-1.5 py-0.5 rounded-md bg-accent-soft text-accent border border-accent/20">
                       {Math.round((edge.weight || 0) * 100)}%
                     </span>
                   </div>

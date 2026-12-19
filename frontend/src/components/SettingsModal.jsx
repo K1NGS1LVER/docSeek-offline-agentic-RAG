@@ -141,8 +141,8 @@ export default function SettingsModal({ theme, setTheme, onClose }) {
     addLog('SYSTEM RESET initiated', 'WARN');
     try {
       const { latency } = await resetSystem(notebookId);
-      setFeedback({ type: 'success', msg: `System reset complete (${latency}ms). All data wiped.` });
-      addLog(`System reset complete in ${latency}ms`);
+      setFeedback({ type: 'success', msg: `Notebook reset complete (${latency}ms). All sources wiped.` });
+      addLog(`Notebook reset complete in ${latency}ms`);
       refreshStats();
       refreshSources();
     } catch (err) {
@@ -230,8 +230,8 @@ export default function SettingsModal({ theme, setTheme, onClose }) {
 
       <OpRow
         danger
-        title="Reset system"
-        sub="Deletes all documents, vectors, and the index. Cannot be undone."
+        title="Reset notebook"
+        sub="Deletes every source and vector in this notebook. Cannot be undone."
       >
         <div className="flex items-center gap-2 flex-shrink-0">
           {confirmReset && !resetting && (
@@ -246,7 +246,7 @@ export default function SettingsModal({ theme, setTheme, onClose }) {
             onClick={handleReset}
             disabled={resetting}
           >
-            {resetting ? 'Resetting…' : confirmReset ? 'Click again to confirm' : 'Reset…'}
+            {resetting ? 'Resetting…' : confirmReset ? 'Click again to confirm' : 'Reset notebook'}
           </Button>
         </div>
       </OpRow>

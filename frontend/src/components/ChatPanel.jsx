@@ -317,10 +317,10 @@ function AgentTrace({ trace, isStreaming }) {
         {isStreaming ? (
           <span className="flex items-center gap-1.5 ml-2 text-accent">
             <Loader2 className="w-3 h-3 animate-spin" />
-            <span className="text-3xs lowercase font-mono">evaluating</span>
+            <span className="text-2xs lowercase font-mono">evaluating</span>
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 ml-2 text-success font-mono text-3xs lowercase">
+          <span className="inline-flex items-center gap-1 ml-2 text-success font-mono text-2xs lowercase">
             <CheckCircle2 className="w-3 h-3" />
             <span>complete</span>
           </span>
@@ -340,7 +340,7 @@ function AgentTrace({ trace, isStreaming }) {
                 className="flex items-start gap-3 relative pl-3"
               >
                 <span className={`w-1.5 h-1.5 rounded-full ${conf.dot} absolute -left-[4px] top-1.5 ring-4 ring-surface flex-shrink-0`} />
-                <span className={`w-16 flex-shrink-0 text-3xs uppercase tracking-wider font-semibold ${conf.text}`}>
+                <span className={`w-16 flex-shrink-0 text-2xs uppercase tracking-wider font-semibold ${conf.text}`}>
                   {conf.label}
                 </span>
                 <span className="text-xs text-text-dim leading-relaxed min-w-0 flex-1">{ev.message}</span>
@@ -462,7 +462,7 @@ function CitationChip({ index, src, notebookId }) {
               )}
             </span>
             {pct != null && (
-              <span className="font-mono text-3xs px-1.5 py-0.5 rounded bg-accent-soft text-accent border border-accent/20 flex-shrink-0">
+              <span className="font-mono text-2xs px-1.5 py-0.5 rounded-md bg-accent-soft text-accent border border-accent/20 flex-shrink-0">
                 {pct}% match
               </span>
             )}
@@ -474,7 +474,7 @@ function CitationChip({ index, src, notebookId }) {
             </span>
           )}
 
-          <span className="mt-2.5 pt-2 border-t border-border flex items-center justify-between font-mono text-3xs text-text-muted">
+          <span className="mt-2.5 pt-2 border-t border-border flex items-center justify-between font-mono text-2xs text-text-muted">
             <span>Grounding [{index}]</span>
             <a
               href={docUrl}
@@ -650,7 +650,7 @@ function ModeDropdown({ mode, setMode, disabled }) {
         type="button"
         disabled={disabled}
         onClick={() => setOpen((prev) => !prev)}
-        className="h-8 px-2.5 bg-accent-soft border border-accent/40 hover:border-accent hover:bg-accent/15 text-accent rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-all focus:outline-none disabled:opacity-50 disabled:pointer-events-none"
+        className="h-8 px-2.5 bg-accent-soft border border-accent/40 hover:border-accent hover:bg-accent/15 text-accent rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-all focus:outline-none disabled:bg-disabled disabled:text-disabled-fg disabled:border-transparent disabled:pointer-events-none"
         title="Select search or generation mode"
       >
         <Icon className="w-3.5 h-3.5" />
@@ -685,7 +685,7 @@ function ModeDropdown({ mode, setMode, disabled }) {
                   <ItemIcon className="w-3.5 h-3.5 flex-shrink-0" />
                   <div className="min-w-0 flex-1">
                     <div className="leading-tight">{m.label}</div>
-                    <div className="font-mono text-3xs text-text-muted leading-tight mt-0.5">
+                    <div className="font-mono text-2xs text-text-muted leading-tight mt-0.5">
                       {m.desc}
                     </div>
                   </div>
@@ -1048,7 +1048,7 @@ export default function ChatPanel({
   const canType = selectedCount > 0;
 
   return (
-    <section className="flex-1 min-w-[380px] flex flex-col relative">
+    <section className="flex-1 min-w-0 flex flex-col relative">
       {messages.length > 0 && (
         <div className="absolute top-3 right-6 z-10">
           <IconButton
@@ -1062,7 +1062,7 @@ export default function ChatPanel({
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className="flex-1 overflow-y-auto px-6 pt-8 pb-4"
+        className="flex-1 overflow-y-auto px-4 pt-8 pb-4 md:px-6"
       >
         <div className="max-w-3xl mx-auto flex flex-col gap-6 min-h-full">
           {messages.length === 0 && (
@@ -1243,10 +1243,10 @@ export default function ChatPanel({
       )}
 
       {/* Ask bar */}
-      <div className="flex-shrink-0 px-6 pb-6 pt-2 bg-gradient-to-t from-carbon via-carbon to-transparent">
+      <div className="flex-shrink-0 px-4 pb-6 pt-2 bg-gradient-to-t from-carbon via-carbon to-transparent md:px-6">
         <form
           onSubmit={handleSubmit}
-          className="max-w-3xl mx-auto flex items-center gap-2 bg-surface border border-border-bright rounded-2xl p-2 pl-6 shadow-2xl"
+          className="max-w-3xl mx-auto flex items-center gap-2 bg-surface border border-border-bright rounded-2xl p-2 pl-4 md:pl-6 shadow-2xl"
         >
           <input
             value={input}
@@ -1267,7 +1267,7 @@ export default function ChatPanel({
           <select
             value={topK}
             onChange={(e) => setTopK(e.target.value === 'auto' ? 'auto' : Number(e.target.value))}
-            className="font-mono text-xs text-text-muted bg-transparent focus:outline-none flex-shrink-0 cursor-pointer"
+            className="font-mono text-xs text-text-muted bg-transparent focus:outline-none flex-shrink-0 cursor-pointer hidden sm:block"
             title="How many chunks to retrieve — auto lets the agent decide"
           >
             <option value="auto">k · auto</option>
@@ -1275,6 +1275,7 @@ export default function ChatPanel({
               <option key={k} value={k}>k · {k}</option>
             ))}
           </select>
+          <span className="hidden sm:contents">
           <MicButton
             disabled={isSearching || !canType}
             onStartDictation={() => {
@@ -1294,6 +1295,7 @@ export default function ChatPanel({
               if (msg) addLog(`Dictation: ${msg}`, 'ERROR');
             }}
           />
+          </span>
           <button
             type="submit"
             disabled={isSearching || !input.trim() || !canType}
@@ -1304,11 +1306,11 @@ export default function ChatPanel({
           </button>
         </form>
         {micError ? (
-          <p className="text-center font-mono text-[9.5px] text-caution mt-1.5">
+          <p className="text-center font-mono text-2xs text-caution mt-1.5">
             {micError}
           </p>
         ) : (
-          <p className="text-center font-mono text-[9.5px] text-text-muted/65 mt-1.5 select-none">
+          <p className="text-center font-mono text-2xs text-text-muted/65 mt-1.5 select-none">
             grounded in{' '}
             <span className="text-text-muted font-normal">
               {selectedCount} of {totalSources} source{totalSources !== 1 ? 's' : ''}

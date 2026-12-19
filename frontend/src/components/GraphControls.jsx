@@ -29,7 +29,7 @@ export default function GraphControls({
 
       {/* Similarity Cutoff Slider */}
       <div className="flex items-center gap-1.5">
-        <span className="text-[11px] text-text-dim whitespace-nowrap">Cutoff:</span>
+        <span className="text-xs text-text-dim whitespace-nowrap">Cutoff:</span>
         <input
           type="range"
           min="0.1"
@@ -37,14 +37,14 @@ export default function GraphControls({
           step="0.05"
           value={minSimilarity}
           onChange={(e) => setMinSimilarity(parseFloat(e.target.value))}
-          className="w-20 h-1.5 bg-surface border border-border rounded-lg appearance-none cursor-pointer accent-accent"
+          className="range"
         />
-        <span className="font-mono text-accent text-[11px] w-7">{Math.round(minSimilarity * 100)}%</span>
+        <span className="font-mono text-accent text-xs w-7">{Math.round(minSimilarity * 100)}%</span>
       </div>
 
       {/* Repulsion / Force Slider */}
       <div className="flex items-center gap-1.5">
-        <span className="text-[11px] text-text-dim whitespace-nowrap">Force:</span>
+        <span className="text-xs text-text-dim whitespace-nowrap">Force:</span>
         <input
           type="range"
           min="100"
@@ -52,9 +52,9 @@ export default function GraphControls({
           step="50"
           value={repulsion}
           onChange={(e) => setRepulsion(parseInt(e.target.value, 10))}
-          className="w-20 h-1.5 bg-surface border border-border rounded-lg appearance-none cursor-pointer accent-accent"
+          className="range"
         />
-        <span className="font-mono text-accent text-[11px] w-7">{repulsion}</span>
+        <span className="font-mono text-accent text-xs w-7">{repulsion}</span>
       </div>
 
       {/* Reset Button */}

@@ -52,7 +52,7 @@ function SourceRow({ source, checked, onToggle, onDeleted, onOpenPdf }) {
     <div className="group flex items-center gap-2.5 h-10 px-3 rounded-lg hover:bg-surface-2 transition-colors">
       <Checkbox checked={checked} onChange={onToggle} title="Include in retrieval" />
       <Icon className="w-3.5 h-3.5 text-accent flex-shrink-0" />
-      <span className="font-mono text-[9px] leading-none px-1 py-0.5 rounded bg-surface-2/40 border border-border/40 text-text-dim/60 flex-shrink-0">
+      <span className="font-mono text-2xs leading-none px-1 py-0.5 rounded-md bg-surface-2/40 border border-border/40 text-text-dim/60 flex-shrink-0">
         {ext}
       </span>
       {isPdf ? (
@@ -269,7 +269,7 @@ function WebResearchSection({ onViewSources }) {
           <p className="text-xs text-text-dim mt-1">
             Start SearXNG locally with:
           </p>
-          <code className="inline-block mt-2 bg-panel px-2 py-1 rounded text-2xs text-accent font-mono">
+          <code className="inline-block mt-2 bg-panel px-2 py-1 rounded-md text-2xs text-accent font-mono">
             docker compose up -d
           </code>
         </div>
@@ -314,14 +314,16 @@ function WebResearchSection({ onViewSources }) {
               </button>
             )}
           </div>
-          <button
+          <Button
             type="submit"
+            size="sm"
+            busy={isSearching}
+            icon={Search}
             disabled={isSearching || !query.trim()}
-            className="h-8 px-3 flex items-center gap-1.5 rounded-lg bg-accent text-on-accent text-xs font-medium disabled:opacity-50 hover:bg-accent/90 transition-colors flex-shrink-0"
+            className="text-xs flex-shrink-0"
           >
-            {isSearching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
             <span>Search</span>
-          </button>
+          </Button>
         </form>
 
         <div className="flex items-center justify-between gap-2">
@@ -338,7 +340,7 @@ function WebResearchSection({ onViewSources }) {
             <button
               type="button"
               onClick={handleClear}
-              className="text-2xs text-text-muted hover:text-caution transition-colors flex items-center gap-1 px-2 py-1 rounded hover:bg-surface-2"
+              className="text-2xs text-text-muted hover:text-caution transition-colors flex items-center gap-1 px-2 py-1 rounded-md hover:bg-surface-2"
               title="Clear all search results and reset"
             >
               <Trash2 className="w-3 h-3" />
@@ -424,7 +426,7 @@ function WebResearchSection({ onViewSources }) {
               <button
                 type="button"
                 onClick={onViewSources}
-                className="font-medium underline hover:text-success-bright text-2xs ml-2"
+                className="font-medium underline hover:text-success text-2xs ml-2"
               >
                 View in Sources →
               </button>
@@ -522,7 +524,7 @@ function WebResearchSection({ onViewSources }) {
                 />
               </div>
             </div>
-            <div className="bg-panel rounded-xl p-3.5 text-xs text-text border border-border/60 prose prose-invert max-w-none leading-relaxed select-text">
+            <div className="bg-panel rounded-xl p-3.5 text-xs text-text border border-border/60 max-w-none leading-relaxed select-text">
               <ReactMarkdown>{deepReport}</ReactMarkdown>
             </div>
           </div>
@@ -654,7 +656,7 @@ export default function SourcesPanel({ unchecked, setUnchecked, onAdd, onClose, 
                   <Checkbox checked={allChecked} onChange={toggleAll} />
                   <span>Select all</span>
                 </label>
-                <div className="flex items-center gap-1 font-mono text-3xs">
+                <div className="flex items-center gap-1 font-mono text-2xs">
                   <button
                     onClick={() => {
                       const pdfs = sources
@@ -664,7 +666,7 @@ export default function SourcesPanel({ unchecked, setUnchecked, onAdd, onClose, 
                         new Set(sources.filter((s) => !pdfs.includes(s.source_file)).map((s) => s.source_file))
                       );
                     }}
-                    className="px-1.5 py-0.5 rounded hover:bg-surface-2 hover:text-accent transition-colors cursor-pointer"
+                    className="px-1.5 py-0.5 rounded-md hover:bg-surface-2 hover:text-accent transition-colors cursor-pointer"
                     title="Select only PDF documents"
                   >
                     PDFs
@@ -680,7 +682,7 @@ export default function SourcesPanel({ unchecked, setUnchecked, onAdd, onClose, 
                         return next;
                       });
                     }}
-                    className="px-1.5 py-0.5 rounded hover:bg-surface-2 hover:text-accent transition-colors cursor-pointer"
+                    className="px-1.5 py-0.5 rounded-md hover:bg-surface-2 hover:text-accent transition-colors cursor-pointer"
                     title="Invert selection"
                   >
                     Invert
@@ -688,7 +690,7 @@ export default function SourcesPanel({ unchecked, setUnchecked, onAdd, onClose, 
                   <span>·</span>
                   <button
                     onClick={() => setUnchecked(new Set(sources.map((s) => s.source_file)))}
-                    className="px-1.5 py-0.5 rounded hover:bg-surface-2 hover:text-caution transition-colors cursor-pointer"
+                    className="px-1.5 py-0.5 rounded-md hover:bg-surface-2 hover:text-caution transition-colors cursor-pointer"
                     title="Deselect all sources"
                   >
                     None
@@ -714,7 +716,7 @@ export default function SourcesPanel({ unchecked, setUnchecked, onAdd, onClose, 
                   <Button icon={Plus} onClick={onAdd} className="w-full">
                     Add sources
                   </Button>
-                  <Button variant="outline" icon={Globe} onClick={() => setTab('research')} className="w-full">
+                  <Button variant="ghost" icon={Globe} onClick={() => setTab('research')} className="w-full">
                     Research web
                   </Button>
                 </div>

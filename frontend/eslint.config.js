@@ -29,6 +29,18 @@ export default defineConfig([
       // so no-unused-vars doesn't false-positive on them.
       'react/jsx-uses-vars': 'error',
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // Design system: type sizes come from the fixed --fs-* scale (text-2xs … text-4xl).
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXAttribute[name.name='className'] Literal[value=/text-\\[/]",
+          message: 'Arbitrary font size — use the fixed type scale (text-2xs … text-4xl) from theme.css.',
+        },
+        {
+          selector: "JSXAttribute[name.name='className'] TemplateElement[value.raw=/text-\\[/]",
+          message: 'Arbitrary font size — use the fixed type scale (text-2xs … text-4xl) from theme.css.',
+        },
+      ],
     },
   },
 ])

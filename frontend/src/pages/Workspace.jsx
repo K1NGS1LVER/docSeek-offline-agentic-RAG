@@ -54,7 +54,7 @@ function CollapsedSourcesRail({ onOpen, onAdd, count }) {
         className="flex flex-col items-center justify-center gap-1 group py-1 cursor-pointer"
       >
         <FileText className="w-4 h-4 text-text-muted group-hover:text-accent transition-colors" />
-        <span className="font-mono text-3xs text-text-muted group-hover:text-accent font-semibold px-1 rounded bg-panel border border-border">
+        <span className="font-mono text-2xs text-text-muted group-hover:text-accent font-semibold px-1 rounded-md bg-panel border border-border">
           {count}
         </span>
       </button>
@@ -128,19 +128,23 @@ function loadNotes(key) {
   }
 }
 
+function bothPanelsFit() {
+  return window.innerWidth - MIN_CHAT_WIDTH >= MIN_SOURCES_WIDTH + MIN_STUDIO_WIDTH;
+}
+
 function loadPanelState() {
   try {
     const saved = JSON.parse(localStorage.getItem(PANELS_KEY));
     return {
-      sourcesOpen: saved?.sourcesOpen ?? true,
-      studioOpen: saved?.studioOpen ?? true,
+      sourcesOpen: saved?.sourcesOpen ?? window.innerWidth >= 640,
+      studioOpen: saved?.studioOpen ?? bothPanelsFit(),
       sourcesWidth: saved?.sourcesWidth ?? DEFAULT_SOURCES_WIDTH,
       studioWidth: saved?.studioWidth ?? DEFAULT_STUDIO_WIDTH,
     };
   } catch {
     return {
-      sourcesOpen: true,
-      studioOpen: true,
+      sourcesOpen: window.innerWidth >= 640,
+      studioOpen: bothPanelsFit(),
       sourcesWidth: DEFAULT_SOURCES_WIDTH,
       studioWidth: DEFAULT_STUDIO_WIDTH,
     };
@@ -163,8 +167,9 @@ function WorkspaceInner({ theme, setTheme, notebookId, notebook, notebooks = [] 
   const handleSetLayout = useCallback(
     (preset) => {
       if (preset === 'balanced') {
+        const fits = bothPanelsFit();
         setSourcesOpen(true);
-        setStudioOpen(true);
+        setStudioOpen(fits);
         setSourcesWidth(DEFAULT_SOURCES_WIDTH);
         setStudioWidth(DEFAULT_STUDIO_WIDTH);
       } else if (preset === 'research') {
@@ -293,6 +298,7 @@ function WorkspaceInner({ theme, setTheme, notebookId, notebook, notebooks = [] 
     setSourcesOpen((prev) => {
       const willOpen = !prev;
       if (willOpen && studioOpen) {
+        if (!bothPanelsFit()) setStudioOpen(false);
         if (studioWidth > DEFAULT_STUDIO_WIDTH) {
           setStudioWidth(DEFAULT_STUDIO_WIDTH);
         }
@@ -308,6 +314,7 @@ function WorkspaceInner({ theme, setTheme, notebookId, notebook, notebooks = [] 
     setStudioOpen((prev) => {
       const willOpen = !prev;
       if (willOpen && sourcesOpen) {
+        if (!bothPanelsFit()) setSourcesOpen(false);
         if (sourcesWidth > DEFAULT_SOURCES_WIDTH) {
           setSourcesWidth(DEFAULT_SOURCES_WIDTH);
         }
@@ -319,16 +326,41 @@ function WorkspaceInner({ theme, setTheme, notebookId, notebook, notebooks = [] 
     });
   }, [sourcesOpen, sourcesWidth, studioWidth]);
 
-  // Safety net: when both panels are open, ensure their combined width never
-  // compresses the center chat window below MIN_CHAT_WIDTH.
+  // Keep both docks + the chat minimum inside the viewport: shrink the studio
+  // first, then sources, and collapse the studio when nothing fits.
   useEffect(() => {
-    if (sourcesOpen && studioOpen) {
-      const maxTotal = window.innerWidth - MIN_CHAT_WIDTH;
-      if (sourcesWidth + studioWidth > maxTotal) {
-        if (sourcesWidth > DEFAULT_SOURCES_WIDTH) setSourcesWidth(DEFAULT_SOURCES_WIDTH);
-        if (studioWidth > DEFAULT_STUDIO_WIDTH) setStudioWidth(DEFAULT_STUDIO_WIDTH);
+    const fit = () => {
+      // Below 640px docks open as overlays instead of squeezing the chat column.
+      if (window.innerWidth < 640) return;
+      if (!sourcesOpen && !studioOpen) return;
+      const rails = (sourcesOpen ? 0 : COLLAPSED_RAIL_WIDTH) + (studioOpen ? 0 : COLLAPSED_RAIL_WIDTH);
+      const avail = window.innerWidth - MIN_CHAT_WIDTH - rails;
+      let sw = sourcesOpen ? Math.max(sourcesWidth, MIN_SOURCES_WIDTH) : 0;
+      let st = studioOpen ? Math.max(studioWidth, MIN_STUDIO_WIDTH) : 0;
+      let over = sw + st - avail;
+      if (over > 0 && studioOpen) {
+        const cut = Math.min(over, st - MIN_STUDIO_WIDTH);
+        st -= cut;
+        over -= cut;
       }
-    }
+      if (over > 0 && sourcesOpen) {
+        sw = Math.max(MIN_SOURCES_WIDTH, sw - over);
+        over = sw + st - avail;
+      }
+      if (over > 0 && studioOpen) {
+        setStudioOpen(false);
+        return;
+      }
+      if (over > 0 && sourcesOpen) {
+        setSourcesOpen(false);
+        return;
+      }
+      if (sourcesOpen && sw !== sourcesWidth) setSourcesWidth(sw);
+      if (studioOpen && st !== studioWidth) setStudioWidth(st);
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
   }, [sourcesOpen, studioOpen, sourcesWidth, studioWidth]);
 
   // [ / ] toggle the sidebars, Cmd+K opens command palette, ignored while typing anywhere.
@@ -397,7 +429,9 @@ function WorkspaceInner({ theme, setTheme, notebookId, notebook, notebooks = [] 
           initial={false}
           animate={{ width: sourcesOpen ? sourcesWidth : COLLAPSED_RAIL_WIDTH }}
           transition={isResizingSources ? { duration: 0 } : PANEL_TRANSITION}
-          className="relative flex flex-col h-full min-h-0 overflow-hidden flex-shrink-0"
+          className={`relative flex flex-col h-full min-h-0 overflow-hidden flex-shrink-0 ${
+            sourcesOpen ? 'max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:max-w-[85vw] max-md:shadow-2xl' : ''
+          }`}
         >
           {sourcesOpen ? (
             <>
@@ -435,7 +469,9 @@ function WorkspaceInner({ theme, setTheme, notebookId, notebook, notebooks = [] 
           initial={false}
           animate={{ width: studioOpen ? studioWidth : COLLAPSED_RAIL_WIDTH }}
           transition={isResizingStudio ? { duration: 0 } : PANEL_TRANSITION}
-          className="relative flex flex-col h-full min-h-0 overflow-hidden flex-shrink-0"
+          className={`relative flex flex-col h-full min-h-0 overflow-hidden flex-shrink-0 ${
+            studioOpen ? 'max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-40 max-md:max-w-[85vw] max-md:shadow-2xl' : ''
+          }`}
         >
           {studioOpen ? (
             <>

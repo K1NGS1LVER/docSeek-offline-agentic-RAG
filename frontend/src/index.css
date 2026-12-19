@@ -305,6 +305,88 @@ select {
   background: color-mix(in srgb, var(--surface) 90%, transparent);
 }
 
+/* Range sliders (GraphControls): token-styled track + thumb. */
+.range {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 80px;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: var(--shadow-1);
+  transition: background var(--transition);
+}
+
+.range:hover::-webkit-slider-thumb {
+  background: var(--accent-hover);
+}
+
+.range::-moz-range-track {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.range:hover::-moz-range-thumb {
+  background: var(--accent-hover);
+}
+
+/* Landing hero: single column below tablet, no horizontal overflow at 390px. */
+.hero-grid {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  align-items: center;
+  gap: 48px;
+  max-width: 1184px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 112px 40px 72px;
+}
+
+@media (max-width: 640px) {
+  .navbar {
+    padding: 0 16px;
+  }
+
+  .hero-grid {
+    gap: 32px;
+    padding: 96px 24px 56px;
+  }
+
+  .terminal-body {
+    padding: 16px;
+  }
+}
+
 .nav-logo {
   display: flex;
   align-items: center;
@@ -312,9 +394,9 @@ select {
 }
 
 .nav-wordmark {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: var(--fs-lg);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-1);
 }

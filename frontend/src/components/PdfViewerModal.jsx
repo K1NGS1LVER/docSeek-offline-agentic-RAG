@@ -12,7 +12,7 @@ export default function PdfViewerModal({ notebookId, filename, onClose }) {
         <div className="h-14 px-6 border-b border-border flex items-center justify-between bg-panel">
           <div className="flex items-center gap-3 min-w-0">
             <h3 className="font-serif text-base font-semibold text-text truncate">{filename}</h3>
-            <span className="font-mono text-2xs px-2 py-0.5 rounded bg-accent-soft text-accent uppercase">PDF Viewer</span>
+            <span className="font-mono text-2xs px-2 py-0.5 rounded-md bg-accent-soft text-accent uppercase">PDF Viewer</span>
           </div>
           <div className="flex items-center gap-2">
             <a
@@ -49,7 +49,7 @@ export default function PdfViewerModal({ notebookId, filename, onClose }) {
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2 text-xs font-medium text-black bg-accent rounded-lg hover:brightness-110"
+                className="px-4 py-2 text-xs font-medium rounded-lg bg-accent text-on-accent hover:bg-accent-hover transition-colors"
               >
                 Open PDF in new tab
               </a>
